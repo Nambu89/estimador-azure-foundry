@@ -12,7 +12,11 @@ Un agente que estima cuánto cuesta al mes una carga de trabajo en Azure. Le des
 Si le falta un dato importante, pregunta una vez; si no, decide un valor razonable y lo dice.
 
 Es un **Hosted Agent de Microsoft Foundry** hecho con **Agent Framework** en Python 3.13 y protocolo Responses.
-Tutorial del Calendario de Adviento Tecnológico 2026 (calendario Agentes e IA).
+Tutorial del Calendario de Adviento Tecnológico 2026 (calendario Agentes e IA):
+
+- Vídeo paso a paso: [Despliega tu primer Hosted Agent en Microsoft Foundry con Python](https://youtu.be/3DXyV6-1xic)
+- Guía en PDF: [fernandopradagorge.dev/guias](https://fernandopradagorge.dev/guias)
+- Calendario: [Calendario de Adviento Tecnológico 2026](https://dev.to/roberto_navarro_mate/calendario-de-adviento-tecnologico-2026-ia-agentes-datos-power-bi-y-sql-5g36)
 
 ## Cómo funciona
 
