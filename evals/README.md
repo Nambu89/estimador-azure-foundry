@@ -34,12 +34,13 @@ Todo se lanza desde la raíz del repo, con la sesión de azd en la cuenta de la 
 
 3. El dataset definitivo ya está en `evals/datasets/estimador-casos.jsonl` (revisado a mano). El que deja `generate` se queda como referencia.
 
-4. Configurar y registrar la evaluación:
+4. Publicar la rúbrica editada como versión nueva, y configurar y registrar la evaluación:
 
 	```bash
-	azd ai eval init --source dataset --evaluation-level turn --target estimador-azure \
+	azd ai eval evaluator update estimador-azure-evaluator --from-file evals/evaluators/estimador-azure-evaluator.json
+	azd ai eval init --path ./evals --source dataset --evaluation-level turn --target estimador-azure \
 		--dataset evals/datasets/estimador-casos.jsonl \
-		--evaluator <rubrica-generada>,builtin.task_adherence,builtin.intent_resolution \
+		--evaluator estimador-azure-evaluator,builtin.task_completion,builtin.task_adherence \
 		--judge-model gpt-5-mini --name estimador-calidad --no-prompt
 	azd ai eval create estimador-calidad
 	```
