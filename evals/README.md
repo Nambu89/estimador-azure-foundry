@@ -5,7 +5,7 @@ Medimos si el agente responde bien con un dataset fijo y evaluadores de Foundry,
 | Archivo | Qué es |
 | --- | --- |
 | `instrucciones-agente.md` | Lo que hace el agente, sus reglas y los casos límite. `generate` lo usa para escribir el dataset y la rúbrica, porque Foundry no conoce las instrucciones de un Hosted Agent con código propio |
-| `casos-propios.jsonl` | Casos escritos a mano, entre ellos el fallo conocido del almacenamiento de SQL |
+| `datasets/estimador-casos.jsonl` | El dataset de la evaluación: 10 filas de las 15 que generó `generate` (quitamos las duplicadas o con premisas dudosas, y una que chivaba la regla) y 5 casos propios, entre ellos el fallo conocido del almacenamiento de SQL |
 | `azure.eval.yaml` | La evaluación (la crea `azd ai eval init`) |
 
 ## Pasos
@@ -32,17 +32,13 @@ Todo se lanza desde la raíz del repo, con la sesión de azd en la cuenta de la 
 
 	Lee las filas y la rúbrica que deja en `evals/` antes de seguir.
 
-3. Juntar las filas generadas con las propias en un solo dataset:
-
-	```bash
-	cat evals/<dataset-generado>.jsonl evals/casos-propios.jsonl > evals/estimador-casos.jsonl
-	```
+3. El dataset definitivo ya está en `evals/datasets/estimador-casos.jsonl` (revisado a mano). El que deja `generate` se queda como referencia.
 
 4. Configurar y registrar la evaluación:
 
 	```bash
 	azd ai eval init --source dataset --evaluation-level turn --target estimador-azure \
-		--dataset evals/estimador-casos.jsonl \
+		--dataset evals/datasets/estimador-casos.jsonl \
 		--evaluator <rubrica-generada>,builtin.task_adherence,builtin.intent_resolution \
 		--judge-model gpt-5-mini --name estimador-calidad --no-prompt
 	azd ai eval create estimador-calidad
