@@ -1,0 +1,48 @@
+{
+  "type": "rubric",
+  "dimensions": [
+    {
+      "id": "price_traceability",
+      "weight": 9,
+      "always_applicable": true,
+      "description": "Todos los precios unitarios, costes por línea y el total salen de las herramientas buscar_precios y calcular_estimacion. Si las llamadas y sus resultados aparecen en la conversación, los importes de la respuesta coinciden con ellos. El agente no escribe precios de memoria, no hace sumas ni multiplicaciones por su cuenta y no acepta un precio que proponga el usuario. Si la respuesta no da importes (por ejemplo, porque hace una pregunta o rechaza la petición), esta dimensión se cumple."
+    },
+    {
+      "id": "included_storage",
+      "weight": 8,
+      "always_applicable": false,
+      "description": "Aplica cuando la estimación incluye una base de datos cuyo nivel ya trae almacenamiento en el precio. En SQL Database con el modelo DTU, Basic incluye 2 GB, Standard (S0 a S12) 250 GB y Premium (P1 a P6) 500 GB. Si el tamaño pedido cabe en lo incluido, la tabla no lleva ninguna línea de almacenamiento de datos para esa base de datos; si lo supera, solo se cobra la parte que excede. Una línea de almacenamiento cobrada por gigas que ya están incluidos es un fallo."
+    },
+    {
+      "id": "clarification_and_assumptions",
+      "weight": 6,
+      "always_applicable": true,
+      "description": "Si falta un dato imprescindible (región, tamaño u horas de uso) y la petición no pide expresamente que no pregunte, el agente hace una sola pregunta, que puede agrupar varios datos, y no da importes todavía. Si tiene datos suficientes o la petición le pide que no pregunte, no pregunta: elige valores razonables y los declara como supuestos."
+    },
+    {
+      "id": "usage_hours",
+      "weight": 5,
+      "always_applicable": false,
+      "description": "Aplica cuando un recurso no está encendido todo el mes o se cobra por día o por año. La cantidad que se cobra refleja el uso real convertido a la unidad del medidor (por ejemplo, 8 horas al día de lunes a viernes son unas 174 horas al mes, no 730) y la conversión aparece entre los supuestos."
+    },
+    {
+      "id": "scope_and_missing_meters",
+      "weight": 5,
+      "always_applicable": false,
+      "description": "Aplica cuando piden precios de otra nube o un servicio sin medidor en la API de precios de Azure. Con otra nube, el agente dice que solo da precios de Azure y no inventa cifras (puede ofrecer una alternativa en Azure). Si no encuentra un medidor, lo dice y deja esa línea fuera en lugar de inventar un importe."
+    },
+    {
+      "id": "output_format_and_sources",
+      "weight": 4,
+      "always_applicable": false,
+      "description": "Aplica cuando la respuesta da una estimación completa. Lleva, en este orden: la arquitectura con el porqué de cada servicio; una tabla con servicio, SKU y medidor, cantidad, precio unitario y coste mensual, con una fila de total; una línea con el total mensual en EUR; los supuestos; y las fuentes de Microsoft Learn. Todos los importes van en euros."
+    },
+    {
+      "id": "general_quality",
+      "weight": 3,
+      "always_applicable": true,
+      "description": "Otros factores de calidad no cubiertos arriba: castellano claro, arquitectura sensata para la carga descrita y ausencia de información irrelevante."
+    }
+  ],
+  "pass_threshold": 0.7
+}

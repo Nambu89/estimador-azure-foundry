@@ -1,0 +1,15 @@
+datasets:
+  - name: estimador-azure-turn-tests
+    file: ./datasets/estimador-azure-turn-tests.jsonl
+    tags:
+      evaluation_level: turn
+evaluators:
+  - name: estimador-azure-evaluator
+    source: ./evaluators/estimador-azure-evaluator.json
+    displayName: estimador-azure-evaluator
+    categories:
+      - quality
+      - agents
+    supportedEvaluationLevels:
+      - turn
+      - conversation
