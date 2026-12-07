@@ -279,6 +279,25 @@ def _dinero(x: Decimal) -> Decimal:
 	return x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def _num(x: Decimal) -> str:
+	"""Un Decimal sin ceros sobrantes ni notación científica: 0.0000144, 13.673, 0."""
+	return format(x.normalize(), "f") if x else "0"
+
+
+def precio_texto(m: Medidor) -> str:
+	"""El precio con su unidad, y todos sus tramos si los tiene, para que la tabla se lea sin ambigüedad.
+
+	Ejemplos: «13.673 por 1/Day» · «0 hasta 400000; 0.0000144 desde 400000 (por 1 GB Second)».
+	"""
+	if len(m.tramos) == 1:
+		return f"{_num(m.tramos[0].precio)} por {m.unidad}"
+	partes = []
+	for i, t in enumerate(m.tramos):
+		hasta = m.tramos[i + 1].desde if i + 1 < len(m.tramos) else None
+		partes.append(f"{_num(t.precio)} hasta {_num(hasta)}" if i == 0 and hasta is not None else f"{_num(t.precio)} desde {_num(t.desde)}")
+	return "; ".join(partes) + f" (por {m.unidad})"
+
+
 @dataclass
 class Linea:
 	"""Una línea de la estimación: un medidor y la cantidad al mes."""
@@ -303,6 +322,9 @@ def estimar(lineas: list[Linea], medidores: dict[str, Medidor]) -> dict:
 			horas = Decimal(str(ln.horas_mes if ln.horas_mes is not None else HORAS_MES))
 			unidades = cantidad * horas / periodo / bloque
 			detalle = f"{cantidad} × {horas} h"
+			if periodo != 1 or bloque != 1:
+				# Un precio por día o por año junto a una cantidad en horas no se lee bien: se muestra la equivalencia
+				detalle += f" = {_num(unidades.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))} × {m.unidad}"
 		else:
 			# La cantidad va en la unidad del precio (3000 de «10K»), igual que los tramos de la api
 			unidades = cantidad
@@ -321,7 +343,7 @@ def estimar(lineas: list[Linea], medidores: dict[str, Medidor]) -> dict:
 			"meter_id": m.meter_id,
 			"unidad": m.unidad,
 			"cantidad": detalle,
-			"precio_unitario": str(m.tramos[0].precio),
+			"precio_unitario": precio_texto(m),
 			"coste_mensual": str(_dinero(coste)),
 		})
 	supuestos += [

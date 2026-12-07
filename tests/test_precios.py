@@ -317,3 +317,19 @@ async def test_cupo_global_de_salidas_a_la_api(monkeypatch):
 		with pytest.raises(RuntimeError, match="Demasiadas consultas"):
 			await precios.consultar("filtro", "EUR", http)
 	assert len(peticiones) == 3
+
+
+async def test_estimar_muestra_precio_con_unidad_y_equivalencia_de_los_cobros_por_dia():
+	"""Un precio por día al lado de «730 h» parecía una cuenta mal hecha (lo detectó la evaluación del capítulo 2)."""
+	medidores = {m.meter_id: m for m in precios.agrupar(_cargar("real_swedencentral.json")["Items"])}
+	s0 = "633d684b-ca73-56a2-a73d-900e394737c4:DZH318Z0BQHF/0236"
+	linea = precios.estimar([precios.Linea(s0, 1)], medidores)["lineas"][0]
+	assert linea["cantidad"] == "1 × 730 h = 30.42 × 1/Day"
+	assert linea["precio_unitario"] == "0.4344 por 1/Day"
+
+
+def test_precio_texto_muestra_todos_los_tramos():
+	"""Con un primer tramo gratis, «0» como precio unitario junto a un coste mayor que cero no se entendía."""
+	m = precios.Medidor("x:y", "Functions", "Functions", "Standard", "Standard Execution Time", "1 GB Second", "westeurope", "EUR",
+		[precios.Tramo(Decimal(0), Decimal(0)), precios.Tramo(Decimal(400000), Decimal("0.0000144000"))])
+	assert precios.precio_texto(m) == "0 hasta 400000; 0.0000144 desde 400000 (por 1 GB Second)"
