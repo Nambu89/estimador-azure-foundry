@@ -13,7 +13,7 @@ import time
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Context, Decimal
 
 import httpx
 
@@ -60,17 +60,21 @@ class Medidor:
 	tramos: list[Tramo] = field(default_factory=list)
 	convertido: bool = False  # Algún precio venía a 0 en la moneda pedida y se ha calculado desde USD
 	provisional: bool = False  # Convertido sin el tipo de referencia: vale para esta respuesta, no para la caché
+	original: str = ""  # Precio tal como lo da la api si se ha pasado a precio por hora («13.673 por 1/Day»)
 
 	def resumen(self) -> dict:
-		return {
+		datos = {
 			"meter_id": self.meter_id,
 			"producto": self.producto,
 			"sku": self.sku,
 			"medidor": self.nombre,
 			"unidad": self.unidad,
-			"precio": str(self.tramos[0].precio) if self.tramos else None,
+			"precio": _precio(self, self.tramos[0].precio) if self.tramos else None,
 			"tramos": len(self.tramos),
 		}
+		if self.original:
+			datos["precio_en_la_api"] = self.original
+		return datos
 
 
 def _texto(valor: str) -> str:
@@ -239,7 +243,24 @@ def agrupar(filas: list[dict]) -> list[Medidor]:
 			m.tramos.append(tramo)
 	for m in medidores.values():
 		m.tramos.sort(key=lambda t: t.desde)
+		_a_precio_por_hora(m)
 	return list(medidores.values())
+
+
+def _a_precio_por_hora(m: Medidor) -> None:
+	"""Pasa a precio por hora lo que la api cobra por día o por año.
+
+	Con «13.673 por 1/Day» el modelo pasaba 30 (días) como horas o como cantidad, y la estimación salía
+	unas 24 veces más baja o 30 veces más alta (lo detectó la evaluación del capítulo 2). Por hora no hay duda:
+	1 unidad × 730 h. El precio de la api se guarda en «original» para poder comprobarlo.
+	"""
+	bloque, periodo = interpretar_unidad(m.unidad)
+	if periodo is None or periodo == 1:
+		return
+	m.original = precio_texto(m)
+	horas = periodo * bloque  # Horas que cubre un precio: «1/Day» → 24
+	m.tramos = [Tramo(t.desde * horas, t.precio / horas) for t in m.tramos]
+	m.unidad = "1 Hour"
 
 
 # El multiplicador va pegado al número («10K», «1M»); «1 MB» son megabytes, no un millón
@@ -279,6 +300,11 @@ def _dinero(x: Decimal) -> Decimal:
 	return x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def _precio(m: Medidor, x: Decimal) -> str:
+	"""Un precio para mostrar. Si viene de dividir un precio por día (13.673 / 24), con seis cifras significativas."""
+	return _num(x.normalize(Context(prec=6)) if m.original else x)
+
+
 def _num(x: Decimal) -> str:
 	"""Un Decimal sin ceros sobrantes ni notación científica: 0.0000144, 13.673, 0."""
 	return format(x.normalize(), "f") if x else "0"
@@ -287,15 +313,17 @@ def _num(x: Decimal) -> str:
 def precio_texto(m: Medidor) -> str:
 	"""El precio con su unidad, y todos sus tramos si los tiene, para que la tabla se lea sin ambigüedad.
 
-	Ejemplos: «13.673 por 1/Day» · «0 hasta 400000; 0.0000144 desde 400000 (por 1 GB Second)».
+	Ejemplos: «0.569708 por 1 Hour (= 13.673 por 1/Day)» · «0 hasta 400000; 0.0000144 desde 400000 (por 1 GB Second)».
 	"""
+	equivale = f" (= {m.original})" if m.original else ""
 	if len(m.tramos) == 1:
-		return f"{_num(m.tramos[0].precio)} por {m.unidad}"
+		return f"{_precio(m, m.tramos[0].precio)} por {m.unidad}{equivale}"
 	partes = []
 	for i, t in enumerate(m.tramos):
 		hasta = m.tramos[i + 1].desde if i + 1 < len(m.tramos) else None
-		partes.append(f"{_num(t.precio)} hasta {_num(hasta)}" if i == 0 and hasta is not None else f"{_num(t.precio)} desde {_num(t.desde)}")
-	return "; ".join(partes) + f" (por {m.unidad})"
+		precio = _precio(m, t.precio)
+		partes.append(f"{precio} hasta {_num(hasta)}" if i == 0 and hasta is not None else f"{precio} desde {_num(t.desde)}")
+	return "; ".join(partes) + f" (por {m.unidad}){equivale}"
 
 
 @dataclass

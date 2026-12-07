@@ -123,14 +123,14 @@ async def buscar_precios(
 class LineaEntrada(BaseModel):
 	meter_id: str = Field(description="meter_id que devolvió buscar_precios, tal cual («meterId:skuId»).")
 	cantidad: float = Field(description=(
-		"Si el medidor se cobra por tiempo (Hour, Day, Year): unidades a la vez (2 instancias, 1 vCPU, 3,5 GiB), "
+		"Si el medidor se cobra por hora («1 Hour»): unidades a la vez (1 base de datos, 2 instancias, 1 vCPU, 3,5 GiB), "
 		"NUNCA un total mensual; las horas van en horas_mes. Si no: total del mes en la unidad del precio "
 		"(30.000.000 escrituras con unidad «10K» son 3000; 500 GB con unidad «1 GB/Month» son 500)."
 	))
 	descripcion: str = Field(default="", description="Para qué es esta línea, en pocas palabras.")
 	horas_mes: float | None = Field(
 		default=None, gt=0, le=744,
-		description="Horas al mes que está encendido, también si el medidor se cobra por día (730 = todo el mes; no son días). "
+		description="Horas al mes que está encendido (730 = todo el mes; no son días). "
 		"Déjalo vacío salvo que no esté encendido todo el mes.",
 	)
 

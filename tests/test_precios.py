@@ -319,13 +319,41 @@ async def test_cupo_global_de_salidas_a_la_api(monkeypatch):
 	assert len(peticiones) == 3
 
 
-async def test_estimar_muestra_precio_con_unidad_y_equivalencia_de_los_cobros_por_dia():
+async def test_los_cobros_por_dia_pasan_a_precio_por_hora_con_el_precio_de_la_api_al_lado():
 	"""Un precio por día al lado de «730 h» parecía una cuenta mal hecha (lo detectó la evaluación del capítulo 2)."""
 	medidores = {m.meter_id: m for m in precios.agrupar(_cargar("real_swedencentral.json")["Items"])}
 	s0 = "633d684b-ca73-56a2-a73d-900e394737c4:DZH318Z0BQHF/0236"
+	assert medidores[s0].unidad == "1 Hour"
+	assert medidores[s0].resumen()["precio_en_la_api"] == "0.4344 por 1/Day"
 	linea = precios.estimar([precios.Linea(s0, 1)], medidores)["lineas"][0]
-	assert linea["cantidad"] == "1 × 730 h = 30.42 × 1/Day"
-	assert linea["precio_unitario"] == "0.4344 por 1/Day"
+	assert linea["cantidad"] == "1 × 730 h"
+	assert linea["precio_unitario"] == "0.0181 por 1 Hour (= 0.4344 por 1/Day)"
+	assert linea["coste_mensual"] == "13.21"  # Igual que antes de convertir: 0,4344 × 730 / 24
+
+
+def _premium_p1() -> precios.Medidor:
+	"""El P1 de Spain Central tal como lo devolvió la api en la evaluación del capítulo 2."""
+	fila = {"type": "Consumption", "meterId": "03e12a4c-5446-5618-8564-001db7bc9649", "skuId": "DZH318Z0BQHC/023G",
+		"serviceName": "SQL Database", "productName": "SQL Database Single Premium", "skuName": "P1", "meterName": "P1 DTU",
+		"unitOfMeasure": "1/Day", "armRegionName": "spaincentral", "currencyCode": "EUR", "retailPrice": 13.673}
+	m, = precios.agrupar([fila])
+	return m
+
+
+def test_un_p1_todo_el_mes_cuesta_30_dias_y_no_30_horas():
+	"""La v6 pasaba horas_mes=30 (días) y el P1 salía a 17,09 € en vez de 415,89 €."""
+	m = _premium_p1()
+	assert m.resumen()["precio"] == "0.569708"
+	r = precios.estimar([precios.Linea(m.meter_id, 1)], {m.meter_id: m})
+	assert r["total_mensual"] == "415.89"  # 13,673 × 730 / 24 = 415,887
+
+
+def test_tramos_por_dia_pasan_a_horas():
+	fila = {"type": "Consumption", "meterId": "a", "skuId": "b", "serviceName": "S", "productName": "P", "skuName": "K",
+		"meterName": "M", "unitOfMeasure": "1/Day", "armRegionName": "r", "currencyCode": "EUR"}
+	m, = precios.agrupar([{**fila, "retailPrice": 2.4, "tierMinimumUnits": 0}, {**fila, "retailPrice": 1.2, "tierMinimumUnits": 10}])
+	assert m.tramos == [precios.Tramo(Decimal(0), Decimal("0.1")), precios.Tramo(Decimal(240), Decimal("0.05"))]
+	assert precios.precio_texto(m) == "0.1 hasta 240; 0.05 desde 240 (por 1 Hour) (= 2.4 hasta 10; 1.2 desde 10 (por 1/Day))"
 
 
 def test_precio_texto_muestra_todos_los_tramos():
