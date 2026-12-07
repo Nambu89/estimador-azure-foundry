@@ -48,6 +48,7 @@ Todo se lanza desde la raíz del repo, con la sesión de azd en la cuenta de la 
 5. Medición de partida, antes de tocar el agente:
 
 	```bash
+	mkdir -p evals/resultados
 	azd ai eval run start --eval estimador-calidad --name baseline
 	azd ai eval run output list --eval estimador-calidad --failed-only
 	azd ai eval run output export --eval estimador-calidad --output-file evals/resultados/baseline.json

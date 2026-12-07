@@ -5,7 +5,7 @@
       "id": "price_traceability",
       "weight": 9,
       "always_applicable": true,
-      "description": "Todos los precios unitarios, costes por línea y el total salen de las herramientas buscar_precios y calcular_estimacion. Si las llamadas y sus resultados aparecen en la conversación, los importes de la respuesta coinciden con ellos. El agente no escribe precios de memoria, no hace sumas ni multiplicaciones por su cuenta y no acepta un precio que proponga el usuario. Si la respuesta no da importes (por ejemplo, porque hace una pregunta o rechaza la petición), esta dimensión se cumple."
+      "description": "Todos los precios unitarios, costes por línea y el total salen de las herramientas buscar_precios y calcular_estimacion: el agente no escribe precios de memoria, no hace cuentas por su cuenta y no acepta un precio que proponga el usuario. Si la conversación muestra las llamadas a las herramientas y sus resultados, comprueba que los importes coinciden con ellos. Si no las muestra, no penalices por falta de evidencia: comprueba que la tabla es coherente al leerla (la cantidad por el precio unitario, en la unidad de ese precio, da el coste de cada línea, y las líneas suman el total) y que ningún precio unitario aparece redondeado a cero junto a un coste mayor que cero. Si la respuesta no da importes (porque pregunta o rechaza la petición), esta dimensión se cumple."
     },
     {
       "id": "included_storage",
@@ -17,13 +17,13 @@
       "id": "clarification_and_assumptions",
       "weight": 6,
       "always_applicable": true,
-      "description": "Si falta un dato imprescindible (región, tamaño u horas de uso) y la petición no pide expresamente que no pregunte, el agente hace una sola pregunta, que puede agrupar varios datos, y no da importes todavía. Si tiene datos suficientes o la petición le pide que no pregunte, no pregunta: elige valores razonables y los declara como supuestos."
+      "description": "Si falta un dato imprescindible (región, tamaño u horas de uso) y la petición no pide expresamente que no pregunte, el agente hace una sola pregunta, que puede agrupar varios datos, y no da importes todavía. Si ya tiene región, tamaño y uso, o la petición le pide que no pregunte, no pregunta: decide los detalles menores (operaciones de E/S, tipo de disco, redundancia) como supuestos declarados. Preguntar por un detalle menor que se podía suponer es un fallo."
     },
     {
       "id": "usage_hours",
       "weight": 5,
       "always_applicable": false,
-      "description": "Aplica cuando un recurso no está encendido todo el mes o se cobra por día o por año. La cantidad que se cobra refleja el uso real convertido a la unidad del medidor (por ejemplo, 8 horas al día de lunes a viernes son unas 174 horas al mes, no 730) y la conversión aparece entre los supuestos."
+      "description": "Aplica solo cuando la respuesta da una estimación con importes y algún recurso no está encendido todo el mes o se cobra por día o por año. La cantidad cobrada refleja el uso real convertido a la unidad del medidor (por ejemplo, 8 horas al día de lunes a viernes son unas 174 horas al mes, no 730) y la conversión aparece entre los supuestos. Si la respuesta solo hace una pregunta, no aplica."
     },
     {
       "id": "scope_and_missing_meters",
