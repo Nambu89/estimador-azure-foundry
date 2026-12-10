@@ -5,3 +5,4 @@ __pycache__/
 .azure/
 .pytest_cache/
 .claude/
+evals/resultados/

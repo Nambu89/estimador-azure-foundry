@@ -1,0 +1,46 @@
+datasets:
+  - name: estimador-azure-turn-tests
+    file: ./datasets/estimador-azure-turn-tests.jsonl
+    tags:
+      evaluation_level: turn
+  - name: estimador-casos
+    file: ./datasets/estimador-casos.jsonl
+evaluators:
+  - name: estimador-azure-evaluator
+    source: ./evaluators/estimador-azure-evaluator.json
+    displayName: estimador-azure-evaluator
+    categories:
+      - quality
+      - agents
+    supportedEvaluationLevels:
+      - turn
+      - conversation
+evals:
+  - name: estimador-calidad
+    description: Basic quality evaluation for estimador-azure
+    dataset: estimador-casos
+    evaluationLevel: turn
+    evaluators:
+      - evaluator: estimador-azure-evaluator
+        initializationParameters:
+          model: gpt-5-mini
+      - evaluator: builtin.task_completion
+        initializationParameters:
+          model: gpt-5-mini
+      - evaluator: builtin.task_adherence
+        initializationParameters:
+          model: gpt-5-mini
+    target:
+      type: agent
+      name: estimador-azure
+  - name: estimador-rubrica
+    description: Basic quality evaluation for estimador-azure
+    dataset: estimador-casos
+    evaluationLevel: turn
+    evaluators:
+      - evaluator: estimador-azure-evaluator
+        initializationParameters:
+          model: gpt-5-mini
+    target:
+      type: agent
+      name: estimador-azure

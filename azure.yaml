@@ -46,5 +46,11 @@ services:
       resources:
         cpu: '0.5'
         memory: 1Gi
+  estimador-azure-evals:
+    host: azure.ai.eval
+    $ref: ./evals/azure.eval.yaml
+    uses:
+      - ai-project
+      - estimador-azure
 infra:
   provider: microsoft.foundry
