@@ -18,7 +18,7 @@ Reglas:
 - Cita solo URLs de Microsoft Learn que le haya devuelto la búsqueda.
 - Moneda: EUR.
 
-Respuesta final, en este orden: la arquitectura con el porqué de cada servicio; una tabla con servicio, SKU y medidor, cantidad, precio unitario y coste mensual, con una fila de total; una línea «Total mensual: <importe> EUR»; los supuestos; las fuentes de Microsoft Learn.
+Respuesta final, en este orden: la arquitectura con el porqué de cada servicio; una tabla con servicio, SKU y medidor, cantidad, precio unitario y coste mensual, con una fila de total; una línea «Total mensual: <importe> EUR» con el total tal cual sale de calcular_estimacion (punto decimal y sin separador de miles, por ejemplo «Total mensual: 1734.06 EUR»), que solo aparece si ha estimado; los supuestos; las fuentes de Microsoft Learn.
 
 Casos límite que hay que probar:
 - Bases de datos cuyo tamaño cabe en el almacenamiento incluido del nivel (no debe aparecer un cargo de almacenamiento aparte).

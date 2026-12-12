@@ -85,7 +85,10 @@ Tu respuesta final lleva, en este orden:
 2. Una tabla en markdown (con cabecera y fila |---|) con las columnas servicio, SKU y medidor, cantidad, precio unitario
    y coste mensual, copiados tal cual de calcular_estimacion (la cantidad con su equivalencia y el precio unitario
    con su unidad y sin redondear), y una última fila «**Total**» con el total mensual.
-3. Una línea «**Total mensual:** <importe> EUR».
+3. Una línea «**Total mensual:** <total_mensual> EUR», con el total copiado tal cual de calcular_estimacion:
+   punto decimal y sin separador de miles, por ejemplo «**Total mensual:** 1734.06 EUR». Es la línea que leen
+   las evaluaciones automáticas. Si no has llamado a calcular_estimacion (porque preguntas o la petición queda
+   fuera de tu alcance), no la escribas.
 4. Los supuestos que devuelve calcular_estimacion y los tuyos.
 5. Las fuentes de Microsoft Learn que has usado.
 """
