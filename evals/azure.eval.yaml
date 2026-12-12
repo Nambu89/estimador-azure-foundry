@@ -5,6 +5,9 @@ datasets:
       evaluation_level: turn
   - name: estimador-casos
     file: ./datasets/estimador-casos.jsonl
+  # Casos con una única respuesta correcta: el importe esperado está calculado a mano, con su cuenta en «calculo»
+  - name: estimador-importes
+    file: ./datasets/estimador-importes.jsonl
 evaluators:
   - name: estimador-azure-evaluator
     source: ./evaluators/estimador-azure-evaluator.json
@@ -41,6 +44,21 @@ evals:
       - evaluator: estimador-azure-evaluator
         initializationParameters:
           model: gpt-5-mini
+    target:
+      type: agent
+      name: estimador-azure
+  # Capítulo 3: el importe lo comprueba código, no un juez. importe-correcto es un evaluador de código
+  # (preview) registrado con evals/registrar_evaluador.py; al registrar una versión nueva, sube «version»
+  - name: estimador-importes
+    description: El total mensual del agente coincide con el importe esperado, con un 2 % de tolerancia
+    dataset: estimador-importes
+    evaluationLevel: turn
+    evaluators:
+      - evaluator: importe-correcto
+        version: "1"
+        initializationParameters:
+          model: gpt-5-mini
+          pass_threshold: 1
     target:
       type: agent
       name: estimador-azure

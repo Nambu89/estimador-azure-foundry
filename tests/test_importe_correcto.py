@@ -63,3 +63,17 @@ def test_sin_linea_de_total_suspende():
 
 def test_lee_la_respuesta_si_llega_en_sample():
 	assert grade({"output_text": "**Total mensual:** 1734.06 EUR"}, {"importe_esperado": "1734.06"}) == 1.0
+
+
+def test_el_dataset_de_importes_esta_completo():
+	"""Cada caso lleva pregunta, importe, tolerancia, fecha del precio y la cuenta para revisarlo en un PR."""
+	import json
+	ruta = Path(__file__).parents[1] / "evals" / "datasets" / "estimador-importes.jsonl"
+	filas = [json.loads(linea) for linea in ruta.read_text(encoding="utf-8").splitlines() if linea.strip()]
+	assert len({f["id"] for f in filas}) == len(filas)
+	for f in filas:
+		assert f["query"] and f["calculo"] and f["fecha_precio"]
+		assert float(f["importe_esperado"]) > 0
+		assert 0 < float(f["tolerancia"]) < 0.1
+		# El importe exacto aprueba con su propio evaluador
+		assert grade({}, {**f, "sample": {"output_text": f"**Total mensual:** {f['importe_esperado']} EUR"}}) == 1.0
