@@ -62,3 +62,17 @@ evals:
     target:
       type: agent
       name: estimador-azure
+  # La misma eval contra el agente de PR: la lanza .github/workflows/evaluar.yml
+  - name: estimador-importes-pr
+    description: estimador-importes contra el agente de PR (CI)
+    dataset: estimador-importes
+    evaluationLevel: turn
+    evaluators:
+      - evaluator: importe-correcto
+        version: "1"
+        initializationParameters:
+          model: gpt-5-mini
+          pass_threshold: 1
+    target:
+      type: agent
+      name: estimador-azure-pr

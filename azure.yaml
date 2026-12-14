@@ -46,6 +46,35 @@ services:
       resources:
         cpu: '0.5'
         memory: 1Gi
+  # Copia del agente para evaluar los PR en CI (.github/workflows/evaluar.yml) sin tocar el de producción.
+  # Despliega solo el que toque: «azd deploy estimador-azure» o «azd deploy estimador-azure-pr»; un «azd deploy» a secas despliega los dos.
+  estimador-azure-pr:
+    host: azure.ai.agent
+    project: src/estimador-azure
+    language: python
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+    uses:
+      - ai-project
+    kind: hosted
+    name: estimador-azure-pr
+    description: (PR) Estima el coste mensual de una carga en Azure con precios oficiales y referencias de Microsoft Learn.
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    env:
+      PYTHONNOUSERSITE: "1"
+      AZURE_AI_MODEL_DEPLOYMENT_NAME: gpt-5-mini
+      MONEDA: EUR
+      # Items de la conversación anterior que se reenvían al modelo (sin esto, todos). Una estimación genera unos 30
+      # y el proxy deja 8 turnos (~240): con 400 el corte no actúa en el caso normal (podría separar una llamada de su resultado).
+      # En el peor caso (todos los topes de herramientas en cada turno) sí puede actuar
+      DEFAULT_FETCH_HISTORY_ITEM_COUNT: "400"
+    container:
+      resources:
+        cpu: '0.5'
+        memory: 1Gi
   estimador-azure-evals:
     host: azure.ai.eval
     $ref: ./evals/azure.eval.yaml
